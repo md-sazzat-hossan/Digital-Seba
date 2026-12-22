@@ -64,9 +64,9 @@ Open `http://localhost:3000`.
 For **Android AWebServer** step-by-step instructions (in Bengali), see [`php-mysql/AWEBSERVER_SETUP_BN.md`](php-mysql/AWEBSERVER_SETUP_BN.md).
 For MySQL schema details, bKash/Rocket official merchant API guidance, and SMS gateway configuration, see [`php-mysql/README.md`](php-mysql/README.md).
 
-### Note About GitHub Pages
+### GitHub Pages (Static Preview Only)
 
-GitHub Pages only serves static HTML/CSS/JS files — it **cannot** run the Node.js backend (`server.ts`), PHP scripts (`php-mysql/`), or a MySQL database. To run this portal live with accounts, OTP, orders, document uploads, payments, and the admin dashboard, deploy to **AI Studio Publish**, **Render/Railway** (Node.js), or **InfinityFree / cPanel** (PHP + MySQL using `npm run build:infinityfree`).
+The repository includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which automatically deploys a **read-only service catalog preview** to GitHub Pages when **Settings → Pages → Source: GitHub Actions** is enabled. Because GitHub Pages only serves static HTML/CSS/JS files, it **cannot** run the Node.js backend (`server.ts`), PHP scripts (`php-mysql/`), or a MySQL database. To run accounts, OTP, orders, document uploads, payments, and the admin dashboard live, deploy to **AI Studio Publish**, **Render/Railway** (Node.js), or **InfinityFree / cPanel** (PHP + MySQL using `npm run build:infinityfree`).
 
 ---
 

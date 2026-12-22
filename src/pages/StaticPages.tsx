@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import type { Lang, PortalSettings } from '../types';
 import { apiRequest } from '../utils/api';
+import { assetUrl } from '../utils/assetUrl';
 
 interface StaticProps {
   lang: Lang;
@@ -30,7 +31,7 @@ export function AboutPage({ lang, navigate }: StaticProps) {
         </div>
         <div className="lg:col-span-5 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[4/3]">
           <img
-            src="/src/assets/images/service_local_office_1797916038280.jpg"
+            src={assetUrl('/src/assets/images/service_local_office_1797916038280.jpg')}
             alt={lang === 'bn' ? 'আধুনিক সেবা সহায়তা কেন্দ্র' : 'Modern service assistance reception'}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
@@ -98,6 +99,14 @@ export function ContactPage({ lang, settings }: StaticProps) {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if (import.meta.env.VITE_STATIC_MODE === 'true') {
+      setError(
+        lang === 'bn'
+          ? 'এটি GitHub Pages স্ট্যাটিক প্রিভিউ—ফর্ম পাঠাতে লাইভ ব্যাকএন্ড (Node.js বা PHP/MySQL) প্রয়োজন।'
+          : 'This is a static GitHub Pages preview. Sending messages requires a live Node.js or PHP/MySQL backend.'
+      );
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await apiRequest<{ message: string }>('/api/contact', {

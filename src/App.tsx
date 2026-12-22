@@ -22,6 +22,22 @@ import {
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { CustomerPortal } from './pages/CustomerPortal';
 import { AdminPortal } from './pages/AdminPortal';
+import {
+  DEFAULT_CATEGORIES,
+  DEFAULT_DISCOUNT,
+  DEFAULT_PUBLIC_SETTINGS,
+  DEFAULT_SERVICES,
+} from './data/defaultCatalog';
+
+const IS_STATIC_MODE = import.meta.env.VITE_STATIC_MODE === 'true';
+
+function readInitialRoute(): string {
+  if (IS_STATIC_MODE) {
+    const raw = window.location.hash.replace(/^#/, '');
+    return raw.startsWith('/') ? raw : '/';
+  }
+  return window.location.pathname || '/';
+}
 
 interface BootstrapResponse {
   categories: ServiceCategory[];
@@ -32,16 +48,51 @@ interface BootstrapResponse {
   admin: AdminUser | null;
 }
 
-const DEFAULT_DISCOUNT: DiscountConfig = {
-  id: 1,
-  code: 'FIRST_ORDER_50',
-  nameBn: 'প্রথম সেবায় ৫০% বিশেষ ছাড়',
-  nameEn: 'First Order 50% Discount',
-  percent: 50,
-  advanceAmount: 20,
-  isActive: true,
-  updatedAt: '',
-};
+function StaticBackendNotice({
+  lang,
+  navigate,
+}: {
+  lang: Lang;
+  navigate: (path: string) => void;
+}) {
+  return (
+    <div className="max-w-xl mx-auto px-4 py-14">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm space-y-4">
+        <h1 className="text-xl sm:text-2xl font-bold text-[#0f2942] tracking-tight">
+          {lang === 'bn'
+            ? 'স্ট্যাটিক প্রিভিউ মোড (GitHub Pages)'
+            : 'Static Preview Mode (GitHub Pages)'}
+        </h1>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          {lang === 'bn'
+            ? 'GitHub Pages শুধু স্ট্যাটিক ওয়েব পেজ দেখাতে পারে—এখানে সার্ভার বা ডেটাবেস চলে না। তাই লগইন, নিবন্ধন, OTP, আবেদন জমা, ডকুমেন্ট আপলোড, bKash/Rocket পেমেন্ট ও অ্যাডমিন প্যানেল এই লিংকে সক্রিয় নয়।'
+            : 'GitHub Pages only hosts static files and cannot run a server or database. Login, registration, OTP, applications, document uploads, bKash/Rocket payments, and the admin panel require a live backend.'}
+        </p>
+        <p className="text-sm text-slate-600 leading-relaxed bg-blue-50 border border-blue-200 rounded-lg p-3.5">
+          {lang === 'bn'
+            ? 'সম্পূর্ণ ফিচারসহ লাইভ চালাতে AI Studio Publish, Render/Railway (Node.js), অথবা InfinityFree / cPanel (PHP + MySQL) ব্যবহার করুন।'
+            : 'To run all features live, deploy to AI Studio Publish, Render/Railway (Node.js), or InfinityFree / cPanel (PHP + MySQL).'}
+        </p>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => navigate('/services')}
+            className="px-4 py-2.5 rounded-lg bg-[#0f2942] text-white text-sm font-semibold hover:bg-[#163a5c] transition-colors cursor-pointer"
+          >
+            {lang === 'bn' ? 'সকল সেবা দেখুন' : 'Browse Services'}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            {lang === 'bn' ? 'হোম পেজে ফিরুন' : 'Back to Home'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => {
@@ -52,19 +103,34 @@ export default function App() {
       return 'bn';
     }
   });
-  const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
+  const [route, setRoute] = useState<string>(readInitialRoute);
   const [redirectAfterLogin, setRedirectAfterLogin] = useState<string | undefined>(undefined);
-  const [bootstrap, setBootstrap] = useState<BootstrapResponse>({
-    categories: [],
-    services: [],
-    discount: DEFAULT_DISCOUNT,
-    settings: {},
-    user: null,
-    admin: null,
-  });
-  const [ready, setReady] = useState(false);
+  const [bootstrap, setBootstrap] = useState<BootstrapResponse>(() =>
+    IS_STATIC_MODE
+      ? {
+          categories: DEFAULT_CATEGORIES,
+          services: DEFAULT_SERVICES,
+          discount: DEFAULT_DISCOUNT,
+          settings: DEFAULT_PUBLIC_SETTINGS,
+          user: null,
+          admin: null,
+        }
+      : {
+          categories: [],
+          services: [],
+          discount: DEFAULT_DISCOUNT,
+          settings: {},
+          user: null,
+          admin: null,
+        }
+  );
+  const [ready, setReady] = useState(IS_STATIC_MODE);
 
   const loadBootstrap = useCallback(async () => {
+    if (IS_STATIC_MODE) {
+      setReady(true);
+      return;
+    }
     try {
       const data = await apiRequest<BootstrapResponse>('/api/bootstrap');
       setBootstrap(data);
@@ -76,10 +142,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadBootstrap();
+    if (!IS_STATIC_MODE) {
+      loadBootstrap();
+    }
   }, [loadBootstrap]);
 
   useEffect(() => {
+    if (IS_STATIC_MODE) {
+      const onHash = () => setRoute(readInitialRoute());
+      window.addEventListener('hashchange', onHash);
+      return () => window.removeEventListener('hashchange', onHash);
+    }
     const onPop = () => setRoute(window.location.pathname || '/');
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -95,10 +168,15 @@ export default function App() {
   }, [lang]);
 
   const navigate = useCallback((path: string) => {
-    if (path !== window.location.pathname) {
-      window.history.pushState({}, '', path);
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    if (IS_STATIC_MODE) {
+      if (window.location.hash !== `#${normalized}`) {
+        window.location.hash = `#${normalized}`;
+      }
+    } else if (normalized !== window.location.pathname) {
+      window.history.pushState({}, '', normalized);
     }
-    setRoute(path);
+    setRoute(normalized);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -117,13 +195,17 @@ export default function App() {
   );
 
   const handleCustomerLogout = useCallback(async () => {
-    await apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    if (!IS_STATIC_MODE) {
+      await apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    }
     setBootstrap((prev) => ({ ...prev, user: null }));
     navigate('/');
   }, [navigate]);
 
   const handleAdminLogout = useCallback(async () => {
-    await apiRequest('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    if (!IS_STATIC_MODE) {
+      await apiRequest('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    }
     setBootstrap((prev) => ({ ...prev, admin: null }));
     navigate('/');
   }, [navigate]);
@@ -136,8 +218,23 @@ export default function App() {
     }
   }, [ready, route, bootstrap.user, navigate]);
 
-  // Admin portal renders its own full-height layout
+  // Admin portal renders its own full-height layout (requires backend)
   if (route === '/admin' || route.startsWith('/admin/')) {
+    if (IS_STATIC_MODE) {
+      return (
+        <PortalLayout
+          lang={lang}
+          onToggleLang={toggleLang}
+          route={route}
+          navigate={navigate}
+          user={null}
+          admin={null}
+          settings={bootstrap.settings}
+        >
+          <StaticBackendNotice lang={lang} navigate={navigate} />
+        </PortalLayout>
+      );
+    }
     return (
       <AdminPortal
         lang={lang}
@@ -192,7 +289,9 @@ export default function App() {
   } else if (route === '/terms') {
     pageContent = <TermsPage lang={lang} />;
   } else if (route === '/login') {
-    pageContent = (
+    pageContent = IS_STATIC_MODE ? (
+      <StaticBackendNotice lang={lang} navigate={navigate} />
+    ) : (
       <LoginPage
         lang={lang}
         navigate={navigate}
@@ -201,9 +300,13 @@ export default function App() {
       />
     );
   } else if (route === '/register') {
-    pageContent = (
+    pageContent = IS_STATIC_MODE ? (
+      <StaticBackendNotice lang={lang} navigate={navigate} />
+    ) : (
       <RegisterPage lang={lang} navigate={navigate} onAuthSuccess={handleCustomerAuth} />
     );
+  } else if (route.startsWith('/customer/') && IS_STATIC_MODE) {
+    pageContent = <StaticBackendNotice lang={lang} navigate={navigate} />;
   } else if (route.startsWith('/customer/') && bootstrap.user) {
     pageContent = (
       <CustomerPortal

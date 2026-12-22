@@ -4,6 +4,7 @@ import type { DiscountConfig, Lang, ServiceCategory, ServiceItem, User } from '.
 import { UI_TEXT, t } from '../i18n/translations';
 import { calculateApplicationFees, formatTaka, toBengaliDigits } from '../utils/pricing';
 import { ServiceIcon } from '../components/IconMap';
+import { assetUrl } from '../utils/assetUrl';
 
 interface HomePageProps {
   lang: Lang;
@@ -15,10 +16,10 @@ interface HomePageProps {
   navigate: (path: string) => void;
 }
 
-const HERO_IMG = '/src/assets/images/hero_digital_portal_1797916037837.jpg';
-const EDU_IMG = '/src/assets/images/service_education_desk_1797916037043.jpg';
-const NID_IMG = '/src/assets/images/service_nid_documents_1797916038113.jpg';
-const LOCAL_IMG = '/src/assets/images/service_local_office_1797916038280.jpg';
+const HERO_IMG = assetUrl('/src/assets/images/hero_digital_portal_1797916037837.jpg');
+const EDU_IMG = assetUrl('/src/assets/images/service_education_desk_1797916037043.jpg');
+const NID_IMG = assetUrl('/src/assets/images/service_nid_documents_1797916038113.jpg');
+const LOCAL_IMG = assetUrl('/src/assets/images/service_local_office_1797916038280.jpg');
 
 export function HomePage({
   lang,
