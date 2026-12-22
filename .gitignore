@@ -1,20 +1,20 @@
 node_modules/
-build/
-dist/
-infinityfree-deploy/
-coverage/
+/build/
+/dist/
+/infinityfree-deploy/
+/coverage/
 .DS_Store
 *.log
 
 # Compiled server bundle
-server.js
+/server.js
 
 # Local environment secrets
 .env*
 !.env.example
 
 # Runtime database, session secrets & private customer uploads
-data/
+/data/
 php-mysql/db_config.php
 php-mysql/installed.lock
 php-mysql/private_uploads/
