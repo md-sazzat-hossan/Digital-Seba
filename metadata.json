@@ -1,0 +1,6 @@
+{
+  "name": "ডিজিটাল সেবা পোর্টাল",
+  "description": "বাংলাদেশের জন্য আধুনিক ও নিরাপদ অনলাইন ডিজিটাল সেবা সহায়তা পোর্টাল। শিক্ষা, এনআইডি, জন্ম নিবন্ধন, স্থানীয় সরকার ও অন্যান্য অনলাইন আবেদন সহায়তা।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

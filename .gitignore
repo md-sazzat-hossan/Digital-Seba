@@ -1,0 +1,23 @@
+node_modules/
+build/
+dist/
+infinityfree-deploy/
+coverage/
+.DS_Store
+*.log
+
+# Compiled server bundle
+server.js
+
+# Local environment secrets
+.env*
+!.env.example
+
+# Runtime database, session secrets & private customer uploads
+data/
+php-mysql/db_config.php
+php-mysql/installed.lock
+php-mysql/private_uploads/
+
+# Browser verification artifacts
+.playwright-cli/

@@ -1,0 +1,21 @@
+RewriteEngine On
+
+# Protect sensitive config, lock, SQL, and uploaded document files
+RewriteRule ^(db_config\.php|installed\.lock|schema\.sql|seed\.sql|config\.php)$ - [F,L]
+RewriteRule ^private_uploads/ - [F,L]
+
+# Route all /api/* requests to api.php
+RewriteRule ^api/(.*)$ api.php?route=$1 [QSA,L]
+
+# Serve existing static files (assets, images, JS, CSS, install.php)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# SPA fallback for React client-side routes (/services, /customer/*, /admin/*)
+RewriteRule ^ index.html [L]
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
